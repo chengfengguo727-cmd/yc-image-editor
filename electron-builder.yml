@@ -1,0 +1,44 @@
+appId: com.yc.image-editor
+productName: YC Image Editor
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!vite.web.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!scripts/*'
+asarUnpack:
+  - resources/**
+win:
+  executableName: YC Image Editor
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+    - target: zip
+      arch: [x64]
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+portable:
+  artifactName: ${name}-${version}-portable.${ext}
+  # Keep the unpack directory stable so the portable data folder survives runs.
+  unpackDirName: yc-image-editor
+  requestExecutionLevel: user
+# NOTE: file associations are intentionally NOT declared. electron-builder's NSIS
+# target would write HKCU\Software\Classes\.png (etc.) and hijack the default image
+# viewer. The app still opens files passed on argv, so Windows "Open with..." and
+# dragging a file onto the exe both work. See README to opt in.
+npmRebuild: false
