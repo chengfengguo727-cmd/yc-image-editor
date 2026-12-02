@@ -14,6 +14,9 @@ files:
 asarUnpack:
   - resources/**
 win:
+  # Spaces in the product name would end up in the zip's filename, which GitHub
+  # releases rewrite to dots — pin an explicit name instead.
+  artifactName: ${name}-${version}-${os}-${arch}.${ext}
   executableName: YC Image Editor
   icon: build/icon.ico
   signAndEditExecutable: false
