@@ -67,8 +67,12 @@ export async function saveImage(forceDialog: boolean): Promise<void> {
   const format: ExportFormat = path ? formatFromPath(path) : state.exportFormat
   const defaultName = `${baseName(state.fileName === '未命名' ? timestampName() : state.fileName)}.${format === 'jpg' ? 'jpg' : format}`
   try {
-    const blob = await canvasToBlob(canvas, format, state.prefs.jpegQuality)
-    const result = await bridge.saveImage({ blob, defaultName, format, path })
+    const result = await bridge.saveImage({
+      defaultName,
+      format,
+      path,
+      encode: (chosen) => canvasToBlob(canvas, chosen, state.prefs.jpegQuality)
+    })
     if (!result.saved) return
     if (result.path) {
       const name = result.path.split(/[\\/]/).pop() ?? defaultName

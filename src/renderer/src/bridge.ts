@@ -5,7 +5,7 @@ import {
   type LoadedImage,
   type Preferences
 } from '../../shared/prefs'
-import { blobToUint8, type ExportFormat } from './editor/image'
+import { blobToUint8, formatFromPath, type ExportFormat } from './editor/image'
 
 /**
  * Everything the editor needs from the host, with a browser fallback so the UI
@@ -15,16 +15,23 @@ import { blobToUint8, type ExportFormat } from './editor/image'
  */
 
 export interface SaveRequest {
-  blob: Blob
   defaultName: string
+  /** Format suggested to the save dialog (the toolbar choice). */
   format: ExportFormat
   /** Overwrite this path without prompting (Ctrl+S on an opened file). */
   path?: string | null
+  /**
+   * Encodes the image. Called only once the destination is known, because the
+   * extension picked in the dialog decides the format — encoding first is how
+   * JPEG bytes ended up inside files named .png.
+   */
+  encode: (format: ExportFormat) => Promise<Blob>
 }
 
 export interface SaveResult {
   path: string | null
   saved: boolean
+  format: ExportFormat
 }
 
 const electronApi = typeof window !== 'undefined' ? window.api : undefined
@@ -145,8 +152,9 @@ export const bridge = {
 
   async saveImage(request: SaveRequest): Promise<SaveResult> {
     if (!electronApi) {
-      downloadBlob(request.blob, request.defaultName)
-      return { path: null, saved: true }
+      const blob = await request.encode(request.format)
+      downloadBlob(blob, request.defaultName)
+      return { path: null, saved: true, format: request.format }
     }
     let target = request.path ?? null
     if (!target) {
@@ -154,11 +162,13 @@ export const bridge = {
         defaultName: request.defaultName,
         format: request.format
       })
-      if (!target) return { path: null, saved: false }
+      if (!target) return { path: null, saved: false, format: request.format }
     }
-    const result = await electronApi.image.write(target, await blobToUint8(request.blob))
+    const format = formatFromPath(target)
+    const blob = await request.encode(format)
+    const result = await electronApi.image.write(target, await blobToUint8(blob))
     if (!result.ok) throw new Error(result.error ?? '寫入檔案失敗')
-    return { path: target, saved: true }
+    return { path: target, saved: true, format }
   },
 
   async readClipboardImage(): Promise<string | null> {

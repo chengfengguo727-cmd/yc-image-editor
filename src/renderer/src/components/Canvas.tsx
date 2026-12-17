@@ -109,7 +109,7 @@ function createDraft(
         y2: y,
         color: style.color,
         width: style.width,
-        dashed: tool === 'line' ? style.dashed : false,
+        dashed: style.dashed,
         arrowStart: style.arrowStart,
         arrowEnd: tool === 'arrow' ? true : style.arrowEnd,
         arrowStyle: style.arrowStyle

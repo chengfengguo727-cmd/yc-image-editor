@@ -67,6 +67,7 @@ export function App(): JSX.Element {
       const prefs = await bridge.getPrefs()
       const state = useEditor.getState()
       state.setPrefs(prefs)
+      state.setExportFormat(prefs.exportFormat ?? 'png')
       state.setStyle({
         color: prefs.color,
         fill: prefs.fillColor,

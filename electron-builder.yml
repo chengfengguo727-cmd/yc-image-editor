@@ -19,7 +19,10 @@ win:
   artifactName: ${name}-${version}-${os}-${arch}.${ext}
   executableName: YC Image Editor
   icon: build/icon.ico
-  signAndEditExecutable: false
+  # Only skip code signing (there is no certificate). The older
+  # signAndEditExecutable: false also skipped writing the icon and version
+  # info into the exe, leaving Electron's own icon on the app.
+  signExecutable: false
   target:
     - target: nsis
       arch: [x64]

@@ -1,6 +1,6 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, shell } from 'electron'
 import { promises as fsp } from 'fs'
-import { basename, extname } from 'path'
+import { basename, extname, join } from 'path'
 import { getPreferences, type Preferences } from './preferences'
 import type { HotkeyStatus } from '../shared/prefs'
 import { isPortable } from './paths'
@@ -128,17 +128,26 @@ export function registerIpc(getMainWindow: () => BrowserWindow | null, hooks: Ip
     async (_e, args: { defaultName: string; format: 'png' | 'jpg' | 'webp' }) => {
       const win = getMainWindow()
       const { lastDir } = prefs.getAll()
-      const defaultPath = lastDir ? `${lastDir}\${args.defaultName}` : args.defaultName
+      const formats = [
+        { key: 'png', name: 'PNG', extensions: ['png'] },
+        { key: 'jpg', name: 'JPEG', extensions: ['jpg', 'jpeg'] },
+        { key: 'webp', name: 'WebP', extensions: ['webp'] }
+      ]
+      // Windows preselects the first filter and rewrites the extension to
+      // match it, so the format picked in the toolbar has to come first.
+      const ordered = [
+        ...formats.filter((f) => f.key === args.format),
+        ...formats.filter((f) => f.key !== args.format)
+      ]
       const result = await dialog.showSaveDialog(win ?? undefined!, {
         title: '另存圖片',
-        defaultPath,
-        filters: [
-          { name: 'PNG', extensions: ['png'] },
-          { name: 'JPEG', extensions: ['jpg', 'jpeg'] },
-          { name: 'WebP', extensions: ['webp'] }
-        ]
+        defaultPath: lastDir ? join(lastDir, args.defaultName) : args.defaultName,
+        filters: ordered.map(({ name, extensions }) => ({ name, extensions }))
       })
       if (result.canceled || !result.filePath) return null
+      // A name typed without an extension still has to say what it is.
+      const ext = extname(result.filePath).slice(1).toLowerCase()
+      if (!['png', 'jpg', 'jpeg', 'webp'].includes(ext)) return `${result.filePath}.${args.format}`
       return result.filePath
     }
   )

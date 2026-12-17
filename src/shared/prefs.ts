@@ -19,6 +19,8 @@ export interface Preferences {
   arrowSize: number
   recentColors: string[]
   jpegQuality: number
+  /** Format the Save As dialog suggests; the toolbar selector edits it. */
+  exportFormat: 'png' | 'jpg' | 'webp'
   /** Global hotkeys (Electron accelerator syntax); an empty string disables one. */
   hotkeyCapture: string
   hotkeyPinClipboard: string
@@ -50,6 +52,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   arrowSize: 54,
   recentColors: ['#ff3b30', '#ffcc00', '#34c759', '#007aff', '#000000', '#ffffff'],
   jpegQuality: 0.92,
+  exportFormat: 'png',
   // Deliberately not F1/F3: those are Snipaste's defaults, and this app is
   // most useful to people who already run it.
   hotkeyCapture: 'Ctrl+Alt+X',

@@ -91,8 +91,12 @@ export function TopBar({
         <select
           className="format-select"
           value={exportFormat}
-          title="預設輸出格式"
-          onChange={(e) => store().setExportFormat(e.target.value as ExportFormat)}
+          title="另存新檔的預設格式（會記住）"
+          onChange={(e) => {
+            const format = e.target.value as ExportFormat
+            store().setExportFormat(format)
+            void bridge.patchPrefs({ exportFormat: format })
+          }}
         >
           <option value="png">PNG</option>
           <option value="jpg">JPG</option>

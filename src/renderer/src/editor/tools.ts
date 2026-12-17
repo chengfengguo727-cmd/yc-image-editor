@@ -33,7 +33,7 @@ export const TOOLS: ToolDef[] = [
 /** Select a tool, applying the defaults that make it behave as expected. */
 export function pickTool(tool: ToolId): void {
   const { setStyle, setTool } = useEditor.getState()
-  if (tool === 'arrow') setStyle({ arrowEnd: true, dashed: false })
+  if (tool === 'arrow') setStyle({ arrowEnd: true })
   if (tool === 'line') setStyle({ arrowEnd: false, arrowStart: false })
   if (tool === 'arrowUp') setStyle({ arrowDirection: 'up' })
   if (tool === 'arrowDown') setStyle({ arrowDirection: 'down' })

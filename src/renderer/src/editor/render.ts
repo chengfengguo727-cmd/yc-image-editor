@@ -122,6 +122,41 @@ function lineArrowHead(
   ctx.stroke()
 }
 
+/**
+ * The tapered solid arrow is a single filled polygon, so it cannot carry a
+ * dash pattern. A dashed one is drawn as a dashed shaft ending in a filled
+ * triangular head of the same proportions instead.
+ */
+function dashedSolidArrow(ctx: CanvasRenderingContext2D, shape: LineShape): void {
+  const headAtStart = !shape.arrowEnd
+  const tipX = headAtStart ? shape.x1 : shape.x2
+  const tipY = headAtStart ? shape.y1 : shape.y2
+  const tailX = headAtStart ? shape.x2 : shape.x1
+  const tailY = headAtStart ? shape.y2 : shape.y1
+  const len = Math.hypot(tipX - tailX, tipY - tailY)
+  if (len < 0.5) return
+  const ux = (tipX - tailX) / len
+  const uy = (tipY - tailY) / len
+  const headLen = Math.min(Math.max(shape.width * 4.2, 12), len * 0.62)
+  const headHalf = headLen * 0.48
+  const baseX = tipX - ux * headLen
+  const baseY = tipY - uy * headLen
+
+  setDash(ctx, true, shape.width)
+  ctx.beginPath()
+  ctx.moveTo(tailX, tailY)
+  ctx.lineTo(baseX, baseY)
+  ctx.stroke()
+  ctx.setLineDash([])
+
+  ctx.beginPath()
+  ctx.moveTo(tipX, tipY)
+  ctx.lineTo(baseX - uy * headHalf, baseY + ux * headHalf)
+  ctx.lineTo(baseX + uy * headHalf, baseY - ux * headHalf)
+  ctx.closePath()
+  ctx.fill()
+}
+
 function drawLine(ctx: CanvasRenderingContext2D, shape: LineShape): void {
   ctx.strokeStyle = shape.color
   ctx.fillStyle = shape.color
@@ -131,7 +166,8 @@ function drawLine(ctx: CanvasRenderingContext2D, shape: LineShape): void {
 
   const solidHead = shape.arrowStyle === 'solid' && (shape.arrowEnd || shape.arrowStart)
   if (solidHead && !(shape.arrowEnd && shape.arrowStart)) {
-    solidArrowPath(ctx, shape.x1, shape.y1, shape.x2, shape.y2, shape.width, !shape.arrowEnd)
+    if (shape.dashed) dashedSolidArrow(ctx, shape)
+    else solidArrowPath(ctx, shape.x1, shape.y1, shape.x2, shape.y2, shape.width, !shape.arrowEnd)
     return
   }
 
